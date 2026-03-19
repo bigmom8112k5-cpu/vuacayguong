@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Account - Hải Cường</title>
+    <!-- Link Font Poppins chuẩn -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="minecraft-page">
+
+    <!-- Hiệu ứng tuyết rơi -->
+    <div id="snow-container"></div>
+
+    <!-- Nhạc nền (Đã thêm loop) -->
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="minecraft-bg">
+        <img src="minecraft.jpg" alt="Minecraft Wallpaper">
+    </div>
+
+    <header class="header">
+        <a href="index.html" class="logo">Hải Cường</a>
+        <nav class="navbar">
+            <a href="index.html">Trang Chủ</a>
+            <a href="minecraft.html" class="active">Minecraft</a>
+            <a href="#">Liên Quân</a>
+            <a href="#">Trình Độ</a>
+            <a href="#">Tâm Sự</a>
+            <a href="#">Liên Hệ</a>
+        </nav>
+    </header>
+
+    <section class="home">
+        <div class="home-content">
+            <h1>Game <span>Minecraft</span></h1>
+            <h3 class="typing-text">In-game: <span>haicuonglgbtgaylo</span></h3>
+            
+            <p>
+                🎮 <strong>Server hay chơi:</strong> SMP, From The Fog<br>
+                ⚔️ <strong>Kỹ năng:</strong> Build nhà, Bú Win<br>
+                🏆 <strong>Thành tích:</strong> Chết vì bơi lava 3 lần trong 10 phút =))<br>
+                📅 <strong>Chơi từ:</strong> 2023
+            </p>
+            
+            <a href="index.html" class="btn">Quay Lại</a>
+        </div>
+    </section>
+
+    <!-- 1. Script Tuyết Rơi -->
+    <script>
+        function createSnowflake() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            const startX = Math.random() * window.innerWidth;
+            const size = Math.random() * 4 + 2;
+            const duration = Math.random() * 5 + 5;
+
+            snowflake.style.left = `${startX}px`;
+            snowflake.style.width = `${size}px`;
+            snowflake.style.height = `${size}px`;
+            snowflake.style.opacity = Math.random() * 0.5 + 0.5;
+            snowflake.style.backgroundColor = "white";
+            snowflake.style.position = "absolute";
+            snowflake.style.top = "-10px";
+            snowflake.style.borderRadius = "50%";
+            snowflake.style.pointerEvents = "none";
+            snowflake.style.zIndex = "99";
+            snowflake.style.boxShadow = "0 0 5px white";
+            
+            snowflake.animate([
+                { transform: `translateY(0) translateX(0)` },
+                { transform: `translateY(100vh) translateX(${Math.random() * 100 - 50}px)` }
+            ], { duration: duration * 1000, easing: 'linear' });
+
+            container.appendChild(snowflake);
+            setTimeout(() => { snowflake.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 150);
+    </script>
+
+    <!-- 2. Script Nhạc Tự Động Nối Tiếp & Tự Lặp Lại -->
+    <script>
+        const audio = document.getElementById("bg-music");
+
+        // ÉP NHẠC TỰ LẶP LẠI KHI KẾT THÚC
+        audio.addEventListener('ended', function() {
+            this.currentTime = 0;
+            this.play();
+        }, false);
+
+        function tryPlay() {
+            const status = localStorage.getItem('musicStatus');
+            const savedTime = localStorage.getItem('musicTime');
+
+            if (status === 'playing') {
+                if (savedTime) audio.currentTime = savedTime;
+                
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        document.addEventListener('pointerdown', () => {
+                            audio.play();
+                        }, { once: true });
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('load', tryPlay);
+
+        setInterval(() => {
+            if (!audio.paused) {
+                localStorage.setItem('musicTime', audio.currentTime);
+            }
+        }, 1000);
+
+        document.querySelector('.btn').addEventListener('click', () => {
+            localStorage.setItem('musicStatus', audio.paused ? 'paused' : 'playing');
+        });
+    </script>
+</body>
+</html>

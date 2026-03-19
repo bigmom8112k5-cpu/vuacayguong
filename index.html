@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hải Cường Portfolio</title>
+    <!-- Link Font Poppins chuẩn -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 1. Video nền -->
+    <video autoplay muted loop id="bg-video">
+        <source src="background.mp4" type="video/mp4">
+    </video>
+
+    <!-- 2. Nhạc nền -->
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mp3">
+    </audio>
+
+    <header class="header">
+        <a href="index.html" class="logo">Hải Cường</a>
+        <nav class="navbar">
+            <a href="index.html" class="active">Trang Chủ</a>
+            <a href="minecraft.html" class="nav-link">Minecraft</a>
+            <a href="#" class="nav-link">Liên Quân</a>
+            <a href="#" class="nav-link">Trình Độ</a>
+            <a href="#" class="nav-link">Tâm Sự</a>
+            <a href="#" class="nav-link">Liên Hệ</a>
+        </nav>
+    </header>
+
+    <section class="home">
+        <!-- ẢNH SANG TRÁI -->
+        <div class="home-img">
+            <div class="glowing-circle">
+                <img src="me.jpg" alt="Hải Cường">
+            </div>
+        </div>
+
+        <!-- CHỮ SANG PHẢI VÀ TO HƠN (Chỉnh size trong CSS) -->
+        <div class="home-content">
+            <h1>Hi, Tôi là <span>Hải Cường</span></h1>
+            <h3 class="typing-text">Tôi là <span>Thằng Biến Thái...</span></h3>
+            <p>Tôi là một thằng súc vật biến thái bệnh hoạn hẹ hẹ =))</p>
+            
+            <div class="social-icons">
+                <a href="https://www.facebook.com/User.Haicg" target="_blank"><img src="fb.png" alt="Facebook"></a>
+                <a href="https://www.tiktok.com/@tongtaihc" target="_blank"><img src="tt.png" alt="TikTok"></a>
+                <a href="https://www.instagram.com/chuechbuon_811/" target="_blank"><img src="ig.png" alt="Instagram"></a>
+                <a href="https://discord.gg/G6QXN9Bw" target="_blank"><img src="dc.png" alt="Discord"></a>
+            </div>
+            
+            <a href="#" class="btn" id="play-music-btn">Nghe Nhạc</a>
+        </div>
+    </section>
+
+    <!-- Script xử lý nhạc xuyên suốt và đồng bộ click -->
+    <script>
+        const audio = document.getElementById("bg-music");
+        const playBtn = document.getElementById("play-music-btn");
+        const allLinks = document.querySelectorAll('.nav-link, .logo');
+
+        // 1. Khi ấn nút "Nghe Nhạc" - Kích hoạt nhạc và lưu trạng thái
+        playBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            audio.play();
+            localStorage.setItem('musicStatus', 'playing');
+        });
+
+        // 2. Khi ấn vào bất kỳ link nào trên Menu - Lưu lại thời gian nhạc đang chạy
+        allLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (!audio.paused) {
+                    localStorage.setItem('musicTime', audio.currentTime);
+                    localStorage.setItem('musicStatus', 'playing');
+                }
+            });
+        });
+
+        // 3. Tự động kiểm tra nhạc khi quay lại trang này từ trang khác
+        window.addEventListener('load', () => {
+            const savedTime = localStorage.getItem('musicTime');
+            if (savedTime) {
+                audio.currentTime = savedTime;
+            }
+
+            if (localStorage.getItem('musicStatus') === 'playing') {
+                // Thử phát ngay, nếu trình duyệt chặn thì chờ người dùng chạm vào màn hình
+                audio.play().catch(() => {
+                    document.addEventListener('click', () => {
+                        audio.play();
+                    }, { once: true });
+                });
+            }
+        });
+
+        // 4. Cập nhật thời gian nhạc mỗi giây vào bộ nhớ
+        setInterval(() => {
+            if (!audio.paused) {
+                localStorage.setItem('musicTime', audio.currentTime);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
